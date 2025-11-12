@@ -5,13 +5,14 @@ import os
 import datetime
 
 # Constants
-VERSION = "1.0.1"
-AUTHOR = "MKinG (with the \"Grok AI\" assist)"
+VERSION = "1.0.2"
+AUTHOR = "MKinG (with the \"Grok AI\" Assist)"
 DEFAULT_FILAMENT_PRICES = ["1200000.00", "1650000.00", "2500000.00"]
 DEFAULT_ELECTRICITY_PRICE_PER_KWH = 100000.00
 DEFAULT_PRINTER_POWER_WATTS = 350.00
 DEFAULT_PRINTER_COST = 50000000.00
 DEFAULT_PRINTER_LIFETIME_HOURS = 5000.00
+
 
 class FilamentCalculator(tk.Tk):
     def __init__(self):
@@ -24,7 +25,7 @@ class FilamentCalculator(tk.Tk):
         self.default_brands = ["Generic/OEM", "eSUN", "Porima", "Polymaker"]
         self.default_materials = ["PLA", "ABS", "PETG"]
         self.default_diameters = ["1.75"]
-        self.default_weights = ["1000.00", "750.00", "500.00"]
+        self.default_weights = ["1,000.00", "750.00", "500.00"]
         self.default_lengths = ["350.00", "330.00", "250.00", "165.00", "100.00"]
         self.default_prices = DEFAULT_FILAMENT_PRICES
 
@@ -63,12 +64,13 @@ class FilamentCalculator(tk.Tk):
     @staticmethod
     def normalize_number(value):
         """
-        Normalizes a numeric value to a string with two decimal places.
+        Normalizes a numeric value to a string with two decimal places and adds commas for readability.
         :param value: Input value (string or float).
-        :return: Normalized string (e.g., '1200000.00').
+        :return: Normalized string (e.g., '1,200,000.00').
         """
         try:
-            return f"{float(value):.2f}"
+            num = float(value)
+            return f"{num:,.2f}"
         except (ValueError, TypeError):
             return value
 
@@ -205,7 +207,7 @@ class FilamentCalculator(tk.Tk):
         # Weight
         tk.Label(container, text="Spool Weight (grams)", bg="#ffffff").grid(row=3, column=0, sticky="e", pady=5)
         self.weight_combo = ttk.Combobox(container, values=self.weights, width=30)
-        self.weight_combo.set("1000.00" if self.weights else "")
+        self.weight_combo.set("1,000.00" if self.weights else "")
         self.weight_combo.grid(row=3, column=1, pady=5, padx=10)
 
         # Length
@@ -217,7 +219,7 @@ class FilamentCalculator(tk.Tk):
         # Price
         tk.Label(container, text="Spool Price", bg="#ffffff").grid(row=5, column=0, sticky="e", pady=5)
         self.price_combo = ttk.Combobox(container, values=self.prices, width=30)
-        self.price_combo.set("1200000.00" if self.prices else "")
+        self.price_combo.set("1,200,000.00" if self.prices else "")
         self.price_combo.grid(row=5, column=1, pady=5, padx=10)
 
         # Button
@@ -233,9 +235,9 @@ class FilamentCalculator(tk.Tk):
             brand = self.brand_combo.get().strip()
             material = self.material_combo.get().strip()
             diameter = self.diameter_combo.get().strip()
-            weight = float(self.weight_combo.get().strip())
-            length = float(self.length_combo.get().strip())
-            price = float(self.price_combo.get().strip())
+            weight = float(self.weight_combo.get().strip().replace(',', ''))
+            length = float(self.length_combo.get().strip().replace(',', ''))
+            price = float(self.price_combo.get().strip().replace(',', ''))
 
             if not brand or not material or not diameter or weight <= 0 or length <= 0 or price <= 0:
                 raise ValueError("Invalid input")
@@ -300,31 +302,31 @@ class FilamentCalculator(tk.Tk):
         # Fixed Addition
         tk.Label(container, text="Fixed Addition", bg="#ffffff").grid(row=2, column=0, sticky="e", pady=5)
         self.fixed_entry = ttk.Entry(container, width=30)
-        self.fixed_entry.insert(0, "5000.00")
+        self.fixed_entry.insert(0, "5,000.00")
         self.fixed_entry.grid(row=2, column=1, columnspan=2, pady=5, padx=10)
 
         # Electricity Price
         tk.Label(container, text="Electricity Price (per kWh)", bg="#ffffff").grid(row=3, column=0, sticky="e", pady=5)
         self.elec_price_entry = ttk.Entry(container, width=30)
-        self.elec_price_entry.insert(0, f"{DEFAULT_ELECTRICITY_PRICE_PER_KWH:.2f}")
+        self.elec_price_entry.insert(0, f"{DEFAULT_ELECTRICITY_PRICE_PER_KWH:,.2f}")
         self.elec_price_entry.grid(row=3, column=1, columnspan=2, pady=5, padx=10)
 
         # Printer Power
         tk.Label(container, text="Printer Power (watts)", bg="#ffffff").grid(row=4, column=0, sticky="e", pady=5)
         self.power_entry = ttk.Entry(container, width=30)
-        self.power_entry.insert(0, f"{DEFAULT_PRINTER_POWER_WATTS:.2f}")
+        self.power_entry.insert(0, f"{DEFAULT_PRINTER_POWER_WATTS:,.2f}")
         self.power_entry.grid(row=4, column=1, columnspan=2, pady=5, padx=10)
 
         # Printer Cost
         tk.Label(container, text="Printer Cost", bg="#ffffff").grid(row=5, column=0, sticky="e", pady=5)
         self.printer_cost_entry = ttk.Entry(container, width=30)
-        self.printer_cost_entry.insert(0, f"{DEFAULT_PRINTER_COST:.2f}")
+        self.printer_cost_entry.insert(0, f"{DEFAULT_PRINTER_COST:,.2f}")
         self.printer_cost_entry.grid(row=5, column=1, columnspan=2, pady=5, padx=10)
 
         # Lifetime Hours
         tk.Label(container, text="Printer Lifetime (hours)", bg="#ffffff").grid(row=6, column=0, sticky="e", pady=5)
         self.lifetime_entry = ttk.Entry(container, width=30)
-        self.lifetime_entry.insert(0, f"{DEFAULT_PRINTER_LIFETIME_HOURS:.2f}")
+        self.lifetime_entry.insert(0, f"{DEFAULT_PRINTER_LIFETIME_HOURS:,.2f}")
         self.lifetime_entry.grid(row=6, column=1, columnspan=2, pady=5, padx=10)
 
         # Input Mode
@@ -400,13 +402,13 @@ class FilamentCalculator(tk.Tk):
                 tk.Label(frame, text=f"Item {i + 1} Amount", bg="#ffffff").pack(side=tk.LEFT)
                 amount_entry = ttk.Entry(frame, width=15)
                 if restore and i < len(self.amounts):
-                    amount_entry.insert(0, f"{self.amounts[i]:.2f}")
+                    amount_entry.insert(0, f"{self.amounts[i]:,.2f}")
                 amount_entry.pack(side=tk.LEFT, padx=5)
 
                 tk.Label(frame, text="Print Time (h)", bg="#ffffff").pack(side=tk.LEFT)
                 time_entry = ttk.Entry(frame, width=15)
                 if restore and i < len(self.times):
-                    time_entry.insert(0, f"{self.times[i]:.2f}")
+                    time_entry.insert(0, f"{self.times[i]:,.2f}")
                 time_entry.pack(side=tk.LEFT, padx=5)
 
                 frame.pack(fill=tk.X, pady=2)
@@ -421,12 +423,12 @@ class FilamentCalculator(tk.Tk):
         """
         try:
             unit = self.unit_var.get()
-            profit_factor = float(self.profit_entry.get())
-            fixed_addition = float(self.fixed_entry.get())
-            elec_price = float(self.elec_price_entry.get())
-            power = float(self.power_entry.get())
-            printer_cost = float(self.printer_cost_entry.get())
-            lifetime = float(self.lifetime_entry.get())
+            profit_factor = float(self.profit_entry.get().replace(',', ''))
+            fixed_addition = float(self.fixed_entry.get().replace(',', ''))
+            elec_price = float(self.elec_price_entry.get().replace(',', ''))
+            power = float(self.power_entry.get().replace(',', ''))
+            printer_cost = float(self.printer_cost_entry.get().replace(',', ''))
+            lifetime = float(self.lifetime_entry.get().replace(',', ''))
             mode = self.mode_var.get()
 
             if profit_factor <= 0 or elec_price < 0 or power <= 0 or printer_cost < 0 or lifetime <= 0:
@@ -444,8 +446,8 @@ class FilamentCalculator(tk.Tk):
             }
 
             if mode == "Single":
-                amount = float(self.single_amount_entry.get())
-                time = float(self.single_time_entry.get())
+                amount = float(self.single_amount_entry.get().replace(',', ''))
+                time = float(self.single_time_entry.get().replace(',', ''))
                 if amount <= 0 or time <= 0:
                     raise ValueError
                 self.amounts = [amount]
@@ -456,8 +458,8 @@ class FilamentCalculator(tk.Tk):
                 for a_entry, t_entry in zip(self.amount_entries, self.time_entries):
                     if a_entry is None or t_entry is None:
                         continue
-                    amt = float(a_entry.get())
-                    tm = float(t_entry.get())
+                    amt = float(a_entry.get().replace(',', ''))
+                    tm = float(t_entry.get().replace(',', ''))
                     if amt <= 0 or tm <= 0:
                         raise ValueError("Amounts and times must be positive")
                     self.amounts.append(amt)
@@ -475,7 +477,8 @@ class FilamentCalculator(tk.Tk):
         :param amount: Filament used (grams or meters).
         :return: Cost.
         """
-        denominator = self.filament_info['weight'] if self.calc_settings['unit'] == "Gram" else self.filament_info['length']
+        denominator = self.filament_info['weight'] if self.calc_settings['unit'] == "Gram" else self.filament_info[
+            'length']
         base_price = self.filament_info['price'] / denominator
         return base_price * amount
 
@@ -490,7 +493,7 @@ class FilamentCalculator(tk.Tk):
 
     def calculate_depreciation_cost(self, time):
         """
-        Calculates depreciation cost for print time.
+        Calculates depreciation cost for print time, applying a 1.1 multiplier for every 2 hours if time exceeds 2 hours.
         :param time: Print time in hours.
         :return: Cost.
         """
@@ -498,6 +501,12 @@ class FilamentCalculator(tk.Tk):
         if lifetime <= 0:
             return 0.0
         cost_per_hour = self.calc_settings['printer_cost'] / lifetime
+        if time > 2:
+            # Apply 1.1 multiplier for each complete 2-hour period
+            extra_hours = time - 2
+            periods = max(0, int(extra_hours // 2))
+            multiplier = 1.1 ** periods
+            return cost_per_hour * time * multiplier
         return cost_per_hour * time
 
     def calculate_results(self):
@@ -585,46 +594,47 @@ class FilamentCalculator(tk.Tk):
             tk.Label(frame, text=str(res['item']), bg="#ffffff" if row % 2 == 0 else "#f0f0f0", relief=tk.RIDGE,
                      width=12).grid(row=0, column=0, sticky="nsew")
             amount_entry = ttk.Entry(frame, width=12)
-            amount_entry.insert(0, f"{res['amount']:.2f}")
+            amount_entry.insert(0, f"{res['amount']:,.2f}")
             amount_entry.grid(row=0, column=1, sticky="nsew")
             amount_entry.bind("<KeyRelease>", lambda e, r=row - 1: self.update_result(r))
 
             time_entry = ttk.Entry(frame, width=12)
-            time_entry.insert(0, f"{res['time']:.2f}")
+            time_entry.insert(0, f"{res['time']:,.2f}")
             time_entry.grid(row=0, column=2, sticky="nsew")
             time_entry.bind("<KeyRelease>", lambda e, r=row - 1: self.update_result(r))
 
             profit_entry = ttk.Entry(frame, width=12)
-            profit_entry.insert(0, f"{res['profit_factor']:.2f}")
+            profit_entry.insert(0, f"{res['profit_factor']:,.2f}")
             profit_entry.grid(row=0, column=3, sticky="nsew")
             profit_entry.bind("<KeyRelease>", lambda e, r=row - 1: self.update_result(r))
 
             fixed_entry = ttk.Entry(frame, width=12)
-            fixed_entry.insert(0, f"{res['fixed_addition']:.2f}")
+            fixed_entry.insert(0, f"{res['fixed_addition']:,.2f}")
             fixed_entry.grid(row=0, column=4, sticky="nsew")
             fixed_entry.bind("<KeyRelease>", lambda e, r=row - 1: self.update_result(r))
 
-            filament_label = tk.Label(frame, text=f"{res['filament_cost']:.2f}",
+            filament_label = tk.Label(frame, text=f"{res['filament_cost']:,.2f}",
                                       bg="#ffffff" if row % 2 == 0 else "#f0f0f0", relief=tk.RIDGE, width=12)
             filament_label.grid(row=0, column=5, sticky="nsew")
 
-            elec_label = tk.Label(frame, text=f"{res['elec_cost']:.2f}", bg="#ffffff" if row % 2 == 0 else "#f0f0f0",
+            elec_label = tk.Label(frame, text=f"{res['elec_cost']:,.2f}", bg="#ffffff" if row % 2 == 0 else "#f0f0f0",
                                   relief=tk.RIDGE, width=12)
             elec_label.grid(row=0, column=6, sticky="nsew")
 
-            dep_label = tk.Label(frame, text=f"{res['dep_cost']:.2f}", bg="#ffffff" if row % 2 == 0 else "#f0f0f0",
+            dep_label = tk.Label(frame, text=f"{res['dep_cost']:,.2f}", bg="#ffffff" if row % 2 == 0 else "#f0f0f0",
                                  relief=tk.RIDGE, width=12)
             dep_label.grid(row=0, column=7, sticky="nsew")
 
-            total_label = tk.Label(frame, text=f"{res['total_cost']:.2f}", bg="#ffffff" if row % 2 == 0 else "#f0f0f0",
+            total_label = tk.Label(frame, text=f"{res['total_cost']:,.2f}", bg="#ffffff" if row % 2 == 0 else "#f0f0f0",
                                    relief=tk.RIDGE, width=12)
             total_label.grid(row=0, column=8, sticky="nsew")
 
-            with_profit_label = tk.Label(frame, text=f"{res['with_profit']:.2f}",
+            with_profit_label = tk.Label(frame, text=f"{res['with_profit']:,.2f}",
                                          bg="#ffffff" if row % 2 == 0 else "#f0f0f0", relief=tk.RIDGE, width=12)
             with_profit_label.grid(row=0, column=9, sticky="nsew")
 
-            final_label = tk.Label(frame, text=f"{res['final_price']:.2f}", bg="#ffffff" if row % 2 == 0 else "#f0f0f0",
+            final_label = tk.Label(frame, text=f"{res['final_price']:,.2f}",
+                                   bg="#ffffff" if row % 2 == 0 else "#f0f0f0",
                                    relief=tk.RIDGE, width=12)
             final_label.grid(row=0, column=10, sticky="nsew")
 
@@ -645,10 +655,10 @@ class FilamentCalculator(tk.Tk):
         :param index: Index of the item to update.
         """
         try:
-            amount = float(self.edit_entries[index][0].get())
-            time = float(self.edit_entries[index][1].get())
-            profit_factor = float(self.edit_entries[index][2].get())
-            fixed_addition = float(self.edit_entries[index][3].get())
+            amount = float(self.edit_entries[index][0].get().replace(',', ''))
+            time = float(self.edit_entries[index][1].get().replace(',', ''))
+            profit_factor = float(self.edit_entries[index][2].get().replace(',', ''))
+            fixed_addition = float(self.edit_entries[index][3].get().replace(',', ''))
 
             if amount <= 0 or time <= 0 or profit_factor <= 0:
                 raise ValueError
@@ -660,12 +670,12 @@ class FilamentCalculator(tk.Tk):
             price_with_profit = total_cost * profit_factor
             final_price = price_with_profit + fixed_addition
 
-            self.edit_entries[index][4].config(text=f"{filament_cost:.2f}")
-            self.edit_entries[index][5].config(text=f"{elec_cost:.2f}")
-            self.edit_entries[index][6].config(text=f"{dep_cost:.2f}")
-            self.edit_entries[index][7].config(text=f"{total_cost:.2f}")
-            self.edit_entries[index][8].config(text=f"{price_with_profit:.2f}")
-            self.edit_entries[index][9].config(text=f"{final_price:.2f}")
+            self.edit_entries[index][4].config(text=f"{filament_cost:,.2f}")
+            self.edit_entries[index][5].config(text=f"{elec_cost:,.2f}")
+            self.edit_entries[index][6].config(text=f"{dep_cost:,.2f}")
+            self.edit_entries[index][7].config(text=f"{total_cost:,.2f}")
+            self.edit_entries[index][8].config(text=f"{price_with_profit:,.2f}")
+            self.edit_entries[index][9].config(text=f"{final_price:,.2f}")
 
             self.results[index].update({
                 'amount': amount,
@@ -689,7 +699,7 @@ class FilamentCalculator(tk.Tk):
         Updates the total final price display.
         """
         total = sum(res['final_price'] for res in self.results)
-        self.total_label.config(text=f"Total Final Price: {total:.2f}")
+        self.total_label.config(text=f"Total Final Price: {total:,.2f}")
 
     def back_to_frame2(self):
         """
@@ -701,14 +711,14 @@ class FilamentCalculator(tk.Tk):
             self.calc_settings['profit_factor'] = self.results[0]['profit_factor']
             self.calc_settings['fixed_addition'] = self.results[0]['fixed_addition']
         self.profit_entry.delete(0, tk.END)
-        self.profit_entry.insert(0, f"{self.calc_settings['profit_factor']:.2f}")
+        self.profit_entry.insert(0, f"{self.calc_settings['profit_factor']:,.2f}")
         self.fixed_entry.delete(0, tk.END)
-        self.fixed_entry.insert(0, f"{self.calc_settings['fixed_addition']:.2f}")
+        self.fixed_entry.insert(0, f"{self.calc_settings['fixed_addition']:,.2f}")
         if self.calc_settings['mode'] == "Single":
             self.single_amount_entry.delete(0, tk.END)
-            self.single_amount_entry.insert(0, f"{self.amounts[0]:.2f}")
+            self.single_amount_entry.insert(0, f"{self.amounts[0]:,.2f}")
             self.single_time_entry.delete(0, tk.END)
-            self.single_time_entry.insert(0, f"{self.times[0]:.2f}")
+            self.single_time_entry.insert(0, f"{self.times[0]:,.2f}")
         self.show_frame(self.frame2)
 
     def save_results(self):
@@ -718,13 +728,13 @@ class FilamentCalculator(tk.Tk):
         with open("results.txt", "w") as f:
             f.write(f"3D Printing Cost Calculator v{VERSION} by {AUTHOR}\n")
             for res in self.results:
-                f.write(f"Item {res['item']}: Amount={res['amount']:.2f}, Time={res['time']:.2f}h, "
-                        f"Profit Factor={res['profit_factor']:.2f}, Fixed Addition={res['fixed_addition']:.2f}, "
-                        f"Filament Cost={res['filament_cost']:.2f}, Elec Cost={res['elec_cost']:.2f}, "
-                        f"Dep Cost={res['dep_cost']:.2f}, Total Cost={res['total_cost']:.2f}, "
-                        f"With Profit={res['with_profit']:.2f}, Final Price={res['final_price']:.2f}\n")
+                f.write(f"Item {res['item']}: Amount={res['amount']:,.2f}, Time={res['time']:,.2f}h, "
+                        f"Profit Factor={res['profit_factor']:,.2f}, Fixed Addition={res['fixed_addition']:,.2f}, "
+                        f"Filament Cost={res['filament_cost']:,.2f}, Elec Cost={res['elec_cost']:,.2f}, "
+                        f"Dep Cost={res['dep_cost']:,.2f}, Total Cost={res['total_cost']:,.2f}, "
+                        f"With Profit={res['with_profit']:,.2f}, Final Price={res['final_price']:,.2f}\n")
             total = sum(res['final_price'] for res in self.results)
-            f.write(f"\nTotal Final Price: {total:.2f}\n")
+            f.write(f"\nTotal Final Price: {total:,.2f}\n")
         messagebox.showinfo("Saved", "Results saved to results.txt")
 
         # Log to JSON
@@ -738,6 +748,7 @@ class FilamentCalculator(tk.Tk):
             "total": total
         }
         self.log_to_json("print_logs.json", log_data)
+
 
 if __name__ == "__main__":
     app = FilamentCalculator()
